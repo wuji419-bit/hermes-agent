@@ -159,6 +159,17 @@ class TestMissingModelSection:
         assert not any("no 'model' section" in i.message for i in issues)
 
 
+class TestCodexRemoteValidation:
+    def test_codex_remote_root_key_is_allowed(self):
+        issues = validate_config_structure({
+            "codex_remote": {
+                "enabled": True,
+                "base_url": "http://127.0.0.1:4311",
+            },
+        })
+        assert not any("codex_remote" in i.message for i in issues)
+
+
 class TestConfigIssueDataclass:
     """ConfigIssue should be a proper dataclass."""
 

@@ -50,6 +50,12 @@ _HERMES_CORE_TOOLS = [
     "todo", "memory",
     # Session history search
     "session_search",
+    # Codex desktop remote control via Farfield sidecar
+    "codex_status", "codex_list_threads", "codex_get_thread_state",
+    "codex_list_models", "codex_list_collaboration_modes",
+    "codex_start_thread", "codex_send_message",
+    "codex_set_collaboration_mode", "codex_submit_user_input",
+    "codex_interrupt",
     # Clarifying questions
     "clarify",
     # Code execution + delegation

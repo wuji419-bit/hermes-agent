@@ -55,6 +55,19 @@ environments/benchmarks/evals/
 .release_notes.md
 mini-swe-agent/
 
+# Local Hermes runtime state / credentials
+.hermes-win/
+.hermes-win-artbot/
+.tmp-agent-browser/
+.venv-win/
+memory/
+error.log
+*.err.log
+*.out.log
+feishu_bot_credentials.json
+feishu_registration_session.json
+skills/.skills_store_lock.json
+
 # Nix
 .direnv/
 result

@@ -8,6 +8,9 @@ import yaml
 
 from hermes_cli.config import (
     DEFAULT_CONFIG,
+    ENV_VARS_BY_VERSION,
+    OPTIONAL_ENV_VARS,
+    check_config_version,
     get_hermes_home,
     ensure_hermes_home,
     load_config,
@@ -69,6 +72,24 @@ class TestLoadConfigDefaults:
             assert "terminal" in config
             assert config["terminal"]["backend"] == "local"
 
+    def test_codex_remote_defaults_are_present(self, tmp_path):
+        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
+            config = load_config()
+
+            assert config["codex_remote"] == {
+                "enabled": False,
+                "base_url": "",
+                "project_dir": "",
+                "autostart": True,
+                "start_command": "",
+                "startup_timeout_seconds": 20,
+                "request_timeout_seconds": 30,
+            }
+
+            current, latest = check_config_version()
+            assert current == 13
+            assert latest == 13
+
     def test_legacy_root_level_max_turns_migrates_to_agent_config(self, tmp_path):
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
             config_path = tmp_path / "config.yaml"
@@ -77,6 +98,42 @@ class TestLoadConfigDefaults:
             config = load_config()
             assert config["agent"]["max_turns"] == 42
             assert "max_turns" not in config
+
+
+class TestCodexRemoteMigration:
+    def test_migrate_from_v12_preserves_existing_settings(self, tmp_path):
+        config_path = tmp_path / "config.yaml"
+        config_path.write_text(
+            yaml.safe_dump(
+                {
+                    "_config_version": 12,
+                    "model": "test/custom-model",
+                    "agent": {"max_turns": 33},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}):
+            migrate_config(interactive=False, quiet=True)
+            config = load_config()
+
+        assert config["_config_version"] == 13
+        assert config["model"] == "test/custom-model"
+        assert config["agent"]["max_turns"] == 33
+        assert config["codex_remote"]["enabled"] is False
+        assert config["codex_remote"]["startup_timeout_seconds"] == 20
+
+    def test_codex_remote_optional_env_vars_are_registered(self):
+        assert ENV_VARS_BY_VERSION[13] == ["CODEX_CLI_PATH", "CODEX_IPC_SOCKET"]
+
+        assert OPTIONAL_ENV_VARS["CODEX_CLI_PATH"]["category"] == "tool"
+        assert OPTIONAL_ENV_VARS["CODEX_CLI_PATH"]["password"] is False
+        assert OPTIONAL_ENV_VARS["CODEX_CLI_PATH"]["advanced"] is True
+
+        assert OPTIONAL_ENV_VARS["CODEX_IPC_SOCKET"]["category"] == "tool"
+        assert OPTIONAL_ENV_VARS["CODEX_IPC_SOCKET"]["password"] is False
+        assert OPTIONAL_ENV_VARS["CODEX_IPC_SOCKET"]["advanced"] is True
 
 
 class TestSaveAndLoadRoundtrip:

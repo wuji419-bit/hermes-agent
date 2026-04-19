@@ -349,6 +349,47 @@ Cache-breaking forces dramatically higher costs. The ONLY time we alter context 
 - **CLI**: Uses current directory (`.` → `os.getcwd()`)
 - **Messaging**: Uses `MESSAGING_CWD` env var (default: home directory)
 
+### Codex Remote / Farfield Sidecar
+
+Hermes can control the local Codex desktop app through a Farfield sidecar. The
+integration lives in `tools/codex_remote_tool.py` and is intentionally
+**loopback-only** in v1.
+
+When working on this integration, prefer the **zero-config path**:
+
+- If the current working directory is a Farfield repo root, Hermes should treat
+  that directory as `codex_remote.project_dir` automatically.
+- If the current working directory contains a `farfield/` child repo, Hermes
+  should treat that child directory as the Farfield repo automatically.
+- In gateway mode, Hermes should also check `MESSAGING_CWD` using the same
+  rules.
+- A Farfield repo is identified by the presence of both `package.json` and
+  `apps/server/package.json`.
+
+Configuration defaults:
+
+```yaml
+codex_remote:
+  enabled: false
+  base_url: ""
+  project_dir: ""
+  autostart: true
+  start_command: ""
+  startup_timeout_seconds: 20
+  request_timeout_seconds: 30
+```
+
+Behavioral rules:
+
+- `base_url: ""` means `http://127.0.0.1:4311`
+- `start_command: ""` means `pnpm --filter @farfield/server dev`
+- `CODEX_CLI_PATH` and `CODEX_IPC_SOCKET` are optional passthrough env vars for
+  the sidecar, not hard requirements
+- Tool enumeration must never autostart Farfield; autostart only happens when a
+  `codex_*` tool is actually called
+- `codex_*` tools belong in Hermes core CLI/gateway toolsets, but not
+  `hermes-acp` or `hermes-api-server`
+
 ### Background Process Notifications (Gateway)
 
 When `terminal(background=true, check_interval=...)` is used, the gateway runs a watcher that

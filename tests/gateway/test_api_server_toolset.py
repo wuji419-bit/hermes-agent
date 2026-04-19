@@ -59,6 +59,22 @@ class TestHermesApiServerToolset:
         tools = resolve_toolset("hermes-api-server")
         assert "text_to_speech" not in tools
 
+    def test_toolset_excludes_codex_remote_tools(self):
+        tools = resolve_toolset("hermes-api-server")
+        for tool in [
+            "codex_status",
+            "codex_list_threads",
+            "codex_get_thread_state",
+            "codex_list_models",
+            "codex_list_collaboration_modes",
+            "codex_start_thread",
+            "codex_send_message",
+            "codex_set_collaboration_mode",
+            "codex_submit_user_input",
+            "codex_interrupt",
+        ]:
+            assert tool not in tools, f"Unexpected codex_remote tool in API server toolset: {tool}"
+
 
 class TestApiServerPlatformConfig:
     def test_platforms_dict_includes_api_server(self):

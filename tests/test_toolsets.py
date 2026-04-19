@@ -141,3 +141,15 @@ class TestToolsetConsistency:
         # All platform toolsets should be identical
         for ts in tool_sets[1:]:
             assert ts == tool_sets[0]
+
+    def test_codex_remote_tools_only_live_in_core_platforms(self):
+        cli_tools = set(resolve_toolset("hermes-cli"))
+        acp_tools = set(resolve_toolset("hermes-acp"))
+        api_server_tools = set(resolve_toolset("hermes-api-server"))
+
+        assert "codex_status" in cli_tools
+        assert "codex_send_message" in cli_tools
+        assert "codex_status" not in acp_tools
+        assert "codex_send_message" not in acp_tools
+        assert "codex_status" not in api_server_tools
+        assert "codex_send_message" not in api_server_tools

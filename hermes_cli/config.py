@@ -559,6 +559,15 @@ DEFAULT_CONFIG = {
         # ("The agent cannot see this message").  Set to false for clean output.
         "wrap_response": True,
     },
+    "codex_remote": {
+        "enabled": False,
+        "base_url": "",
+        "project_dir": "",
+        "autostart": True,
+        "start_command": "",
+        "startup_timeout_seconds": 20,
+        "request_timeout_seconds": 30,
+    },
 
     # Logging — controls file logging to ~/.hermes/logs/.
     # agent.log captures INFO+ (all agent activity); errors.log captures WARNING+.
@@ -569,7 +578,7 @@ DEFAULT_CONFIG = {
     },
 
     # Config schema version - bump this when adding new required fields
-    "_config_version": 12,
+    "_config_version": 13,
 }
 
 # =============================================================================
@@ -585,6 +594,7 @@ ENV_VARS_BY_VERSION: Dict[int, List[str]] = {
         "SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "SLACK_ALLOWED_USERS"],
     10: ["TAVILY_API_KEY"],
     11: ["TERMINAL_MODAL_MODE"],
+    13: ["CODEX_CLI_PATH", "CODEX_IPC_SOCKET"],
 }
 
 # Required environment variables with metadata for migration prompts.
@@ -913,6 +923,24 @@ OPTIONAL_ENV_VARS = {
         "tools": ["browser_navigate", "browser_click"],
         "password": False,
         "category": "tool",
+    },
+    "CODEX_CLI_PATH": {
+        "description": "Override the Codex CLI executable path used by the Farfield sidecar",
+        "prompt": "Codex CLI path",
+        "url": None,
+        "tools": ["codex_status", "codex_send_message"],
+        "password": False,
+        "category": "tool",
+        "advanced": True,
+    },
+    "CODEX_IPC_SOCKET": {
+        "description": "Override the Codex desktop IPC socket or pipe path used by the Farfield sidecar",
+        "prompt": "Codex IPC socket path",
+        "url": None,
+        "tools": ["codex_status", "codex_send_message"],
+        "password": False,
+        "category": "tool",
+        "advanced": True,
     },
     "FAL_KEY": {
         "description": "FAL API key for image generation",
@@ -1396,7 +1424,7 @@ _KNOWN_ROOT_KEYS = {
     "_config_version", "model", "providers", "fallback_model",
     "fallback_providers", "credential_pool_strategies", "toolsets",
     "agent", "terminal", "display", "compression", "delegation",
-    "auxiliary", "custom_providers", "memory", "gateway",
+    "auxiliary", "custom_providers", "memory", "gateway", "codex_remote",
 }
 
 # Valid fields inside a custom_providers list entry
@@ -2590,6 +2618,7 @@ def set_config_value(key: str, value: str):
         'FIRECRAWL_GATEWAY_URL', 'TOOL_GATEWAY_DOMAIN', 'TOOL_GATEWAY_SCHEME',
         'TOOL_GATEWAY_USER_TOKEN', 'TAVILY_API_KEY',
         'BROWSERBASE_API_KEY', 'BROWSERBASE_PROJECT_ID', 'BROWSER_USE_API_KEY',
+        'CODEX_CLI_PATH', 'CODEX_IPC_SOCKET',
         'FAL_KEY', 'TELEGRAM_BOT_TOKEN', 'DISCORD_BOT_TOKEN',
         'TERMINAL_SSH_HOST', 'TERMINAL_SSH_USER', 'TERMINAL_SSH_KEY',
         'SUDO_PASSWORD', 'SLACK_BOT_TOKEN', 'SLACK_APP_TOKEN',
